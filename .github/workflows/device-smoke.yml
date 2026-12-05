@@ -40,19 +40,7 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
             -camera-back none -camera-front none -no-metrics
-          script: |
-            set -e
-            APK=$(find app -name 'android-debug.apk' | head -1)
-            test -n "$APK"
-            adb install -r "$APK"
-            adb shell am start -W -n io.github.llllllllqq.hellopar/.shell.MainActivity
-            sleep 3
-            adb shell pidof io.github.llllllllqq.hellopar
-            adb shell uiautomator dump /sdcard/window.xml
-            adb pull /sdcard/window.xml window.xml
-            grep -q 'par2cmdline 2.0.0' window.xml
-            adb exec-out screencap -p > app.png
-            adb logcat -d > logcat.txt
+          script: bash scripts/device-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
