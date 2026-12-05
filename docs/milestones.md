@@ -66,3 +66,13 @@ trend, not a release gate.
   `lib/x86_64/`.
 - `ci-fast` now has two jobs, `knowledge` and `android`; `native-host` and the
   78 upstream tests are no longer part of the fork's verification.
+
+## M1 final (slim fork, 2026-12-05)
+
+- `ci-fast` [47519531028](https://github.com/llllllllqq/hellopar/actions/runs/47519531028)
+  built the arm64 debug APK in 1m52s and rejected any `lib/x86_64/` entry.
+- `ci-device` [47519530980](https://github.com/llllllllqq/hellopar/actions/runs/47519530980)
+  ran two tests (`OK (2 tests)`, 22.8 s) and the host `par2` cross-check in 49 s.
+- Device build: `-PandroidAbi=x86_64`; shipped build: default `arm64-v8a`.
+- The E2E fixture is retained across tests; only `copyArtifacts` clears its own
+  output directory.
