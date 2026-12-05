@@ -24,7 +24,7 @@ test -n "$TEST_APK"
 adb install -r "$APP_APK"
 adb install -r "$TEST_APK"
 adb shell am instrument -w -r "$RUNNER" | tee artifacts/instrument.txt
-grep -q 'OK (1 test)' artifacts/instrument.txt
+grep -q 'OK (2 tests)' artifacts/instrument.txt
 
 # connectedDebugAndroidTest uninstalls the app afterwards, so this script runs
 # am instrument directly and reads the app-private fixture through run-as.

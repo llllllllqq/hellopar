@@ -14,7 +14,11 @@ import io.github.llllllllqq.hellopar.native.NativePar2Engine
 import io.github.llllllllqq.hellopar.storage.DemoWorkspace
 import java.io.File
 import java.util.Collections
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -103,8 +107,41 @@ class Par2EngineInstrumentedTest {
         copyArtifacts(events)
     }
 
+
+    @Test(timeout = 600_000)
+    fun cancelCreateLeavesNoPar2() = runBlocking {
+        workspace.prepare(64)
+        workspace.deleteParFiles()
+        val started = CompletableDeferred<Unit>()
+
+        val job = async(Dispatchers.Default) {
+            engine.create(
+                CreateRequest(
+                    basePath = workspace.directory.absolutePath,
+                    sourceFiles = listOf(workspace.dataFile.absolutePath),
+                    parFile = workspace.parFile.absolutePath,
+                    sourceBlockCount = 2000,
+                    redundancyPercent = 10,
+                    memoryLimitMb = 256,
+                ),
+            ) {
+                if (!started.isCompleted) started.complete(Unit)
+            }
+        }
+
+        withTimeout(60_000) { started.await() }
+        engine.cancel()
+        val result = job.await()
+        assertTrue("expected Cancelled, was $result", result is OpResult.Cancelled)
+        assertTrue(
+            "cancel left PAR2 files: ${workspace.parFiles()}",
+            workspace.parFiles().isEmpty(),
+        )
+    }
+
     private fun copyArtifacts(events: List<EngineEvent>) {
         val target = File(context.filesDir, "e2e")
+        target.deleteRecursively()
         target.mkdirs()
         workspace.dataFile.copyTo(File(target, "data.bin"), overwrite = true)
         workspace.parFiles().forEach { par2 ->
