@@ -53,3 +53,12 @@ perf.*
 
 .vscode
 /par2cmdline-*.tar.gz
+
+# HelloPar
+/.gradle/
+/android/build/
+/android/.cxx/
+/local.properties
+/.idea/
+*.apk
+*.aab

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<resources>
+    <string name="app_name">HelloPar</string>
+    <string name="m0_status">M0 · CI-only bootstrap</string>
+    <string name="license_line">par2cmdline GUI · GPL-2.0-or-later</string>
+</resources>

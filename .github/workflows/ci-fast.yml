@@ -1,0 +1,87 @@
+name: ci-fast
+
+on:
+  push:
+    branches: [main, 'ai/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-fast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  knowledge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Knowledge lint
+        run: python3 scripts/check_knowledge.py
+      - name: Upstream diff guard
+        run: |
+          git remote add upstream https://github.com/Parchive/par2cmdline.git
+          git fetch --no-tags upstream master
+          python3 scripts/check_upstream_diff.py upstream/master HEAD
+      - name: Commit lint
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/check_commits.py "$BASE_SHA" HEAD
+
+  native-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure upstream
+        run: cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release -DPAR2_BUILD_TESTS=ON
+      - name: Build upstream
+        run: cmake --build build-host -j"$(nproc)"
+      - name: Run upstream tests
+        run: ctest --test-dir build-host --output-on-failure
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: >-
+            platforms;android-36
+            build-tools;36.0.0
+            ndk;28.2.13676358
+            cmake;3.22.1
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint, unit tests, assemble
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :android:lintDebug
+          :android:testDebugUnitTest
+          :android:assembleDebug
+      - name: Verify packaged native libraries
+        run: |
+          set -e
+          APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK: $APK"
+          unzip -l "$APK" | grep -E 'lib/(arm64-v8a|x86_64)/libpar2jni\.so'
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-debug
+          path: |
+            android/build/outputs/apk/debug/*.apk
+            android/build/reports/**
+            android/build/test-results/**
+          if-no-files-found: ignore
