@@ -38,7 +38,8 @@ if(PAR2_IS_TOP_LEVEL AND CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
 endif()
 
 option(PAR2_BUILD_TOOL "Build the par2 command line tool" ${PAR2_IS_TOP_LEVEL})
-option(PAR2_BUILD_TESTS "Build the test suite" ${PAR2_IS_TOP_LEVEL})
+# HelloPar: the fork ships no upstream test suite; the Android E2E is the guard.
+option(PAR2_BUILD_TESTS "Build the test suite" OFF)
 option(PAR2_INSTALL "Generate the install rules" ${PAR2_IS_TOP_LEVEL})
 option(PAR2_KEEP_ASSERTS "Keep assert checks in optimised builds" OFF)
 option(PAR2_SYSTEM_CXXOPTS "Build against the system's cxxopts rather than the copy in libs" OFF)
@@ -261,11 +262,6 @@ if(PAR2_BUILD_TOOL)
   endif()
 
   target_link_libraries(par2 PRIVATE par2cli)
-endif()
-
-if(PAR2_BUILD_TESTS)
-  enable_testing()
-  add_subdirectory(tests)
 endif()
 
 if(PAR2_INSTALL)

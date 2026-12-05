@@ -10,7 +10,7 @@ Only list modules that already exist. Add rows when code lands, not before.
 | ID | Responsibility | Path | Map |
 |---|---|---|---|
 | `upstream/libpar2` | Public libpar2 contract we link against (Creator, Verifier, Observer, Cancel) | `include/par2/` | P1 |
-| `upstream/build` | Upstream CMake and tests, built unchanged for host verification | `cmake/` | P0 |
+| `upstream/build` | Upstream CMake; upstream tests removed in the slim fork | `cmake/` | P0 |
 | `jni/build` | JNI CMake project: NDK, ABI, 16KB alignment, STL | `jni/` | P1 |
 | `jni/bridge` | JNI entry points, single-operation handle, observer bridge, cancel | `jni/bridge/` | P0 |
 | `android/shell` | Single Activity, Compose screen, ViewModel for the M1 demo | `android/src/main/kotlin/io/github/llllllllqq/hellopar/shell/` | P1 |
@@ -19,7 +19,7 @@ Only list modules that already exist. Add rows when code lands, not before.
 | `android/native` | Kotlin JNI declarations, engine adapter, callback marshaling | `android/src/main/kotlin/io/github/llllllllqq/hellopar/native/` | P1 |
 | `test/device` | Instrumentation E2E and the fixture that CI pulls back | `android/src/androidTest/` | P1 |
 | `build/gradle` | Gradle wrapper, version catalog, Android build config | `gradle/` | P1 |
-| `build/ci` | GitHub Actions fast lane, artifacts, knowledge gates | `.github/workflows/` | P1 |
+| `build/ci` | `ci-fast` (knowledge + arm64 APK) and `ci-device` (E2E + cross-check) | `.github/workflows/` | P1 |
 | `docs/ai` | AGENTS, module registry, maps, decisions, knowledge scripts | `.agents/` | P1 |
 
 ## Not yet registered

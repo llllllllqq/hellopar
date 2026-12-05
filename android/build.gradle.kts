@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+val requestedAbi = providers.gradleProperty("androidAbi").orNull
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -21,7 +23,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            // Ship arm64 only. CI passes -PandroidAbi=x86_64 for the emulator;
+            // that debug APK is never released.
+            abiFilters += listOf(requestedAbi ?: "arm64-v8a")
         }
     }
 

@@ -1,6 +1,11 @@
 # 知识与模块 · 把 appine 的记忆闭环搬过来
 
 > 配套：[01-总体方案](01-overall-plan.md) · [02-CI 流水线](02-ci-pipeline.md)
+> **2026-12-05 slim-fork 更新**：上游 `tests/`、`man/` 和全部
+> `build-check-*` 工作流已删除，`native-host` 不再存在；模块表与技能描述
+> 中的对应项属于最初设计。当前模块注册表以 `.agents/MODULES.md` 为准，
+> 必检项为 `knowledge` 与 `android`（设备改动加 `device`）。
+
 > 目标：让每次 AI 会话**先读该读的、只读写必要的、把结论沉淀回仓库**；并且用 CI 把“别写太长/别写行号/别忘了决策”变成机械检查。
 
 ---
@@ -56,7 +61,7 @@ This repository is a GitHub fork of Parchive/par2cmdline with an Android GUI.
 ## After editing
 
 - Do not build locally. Push the branch and let GitHub Actions verify.
-- Required checks: `knowledge`, `native-host`, `android`; device changes also
+- Required checks: `knowledge`, `android`; device changes also
   need `device`.
 - A claim without a CI run URL is not evidence. Read `--log-failed` first.
 - Non-trivial changes need one structured commit with:

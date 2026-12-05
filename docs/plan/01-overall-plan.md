@@ -5,6 +5,16 @@
 > 上游：[Parchive/par2cmdline v2.0.0](https://github.com/Parchive/par2cmdline/releases/tag/v2.0.0)（2026-11-21 发布）
 > 关联：[02-CI 流水线](02-ci-pipeline.md) · [03-知识与模块](03-knowledge-system.md)
 
+> **2026-12-05 slim-fork 更新**：上游 `tests/`、`man/`、`cmake/toolchains/`、
+> `CMakePresets.json` 和全部 `build-check-*`/`build-push`/`build-release`
+> 工作流已从 fork 删除；`native-host` job 不再存在。当前验证由
+> `ci-fast`（knowledge + arm64 APK）和 `ci-device`（两个 E2E + 上游 par2
+> 交叉校验）承担。下文保留最初的完整设计，作为历史依据；以 README 和
+> `AGENTS.md` 为准。
+>
+> 初始验收 A1「上游 ctest 78/78」不再适用，替代为：**APK 仅含
+> `arm64-v8a`、无 x86_64、16KB 对齐**；设备验证见 `docs/rounds/001-m1-engine.md`。
+
 ---
 
 ## 0. 结论

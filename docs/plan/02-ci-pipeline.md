@@ -1,6 +1,11 @@
 # CI 流水线 · 零本地依赖的构建、验证与发布
 
 > 配套：[01-总体方案](01-overall-plan.md) · [03-知识与模块](03-knowledge-system.md)
+> **2026-12-05 slim-fork 更新**：当前只有 `ci-fast.yml` 和 `ci-device.yml`。
+> 上游 `build-check-*`、`build-push`、`build-release` 以及 `native-host` job 均已删除。
+> 下文保留最初的流水线设计（含 native-host），作为历史方案；命令与检查项以
+> 仓库中的两个 workflow 为准。
+
 > 原则：**仓库里只有源码和配置；所有产物由 GitHub Actions 生成；AI 以 run URL / 日志 / artifact 为唯一事实来源。**
 
 ---

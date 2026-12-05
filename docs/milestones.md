@@ -52,3 +52,17 @@ trend, not a release gate.
 - `adb pull /sdcard/Android/data/<pkg>/files/...` is blocked by scoped
   storage; use the internal `filesDir` plus `run-as`/`adb exec-out`.
 - Upstream `par2 verify` accepts the app's set: all files correct after repair.
+
+## Slim fork (2026-12-05)
+
+- Removed upstream CI: all `build-check-*`, `build-push.yml`,
+  `build-release.yml`, `dependabot.yml`, plus the local `runner-probe` and
+  `device-smoke` helpers. Only `ci-fast` and `ci-device` remain.
+- Removed `tests/`, `man/`, `build/`, `cmake/toolchains/`, `CMakePresets.json`,
+  `AUTHORS`, `ChangeLog`, `ROADMAP`, `valgrind.supp`. `PAR2_BUILD_TESTS`
+  defaults to OFF and its CMake block is gone.
+- The shipped APK is `arm64-v8a` only. `x86_64` is a debug-only emulator ABI:
+  `ci-device` passes `-PandroidAbi=x86_64`; `ci-fast` rejects an APK containing
+  `lib/x86_64/`.
+- `ci-fast` now has two jobs, `knowledge` and `android`; `native-host` and the
+  78 upstream tests are no longer part of the fork's verification.

@@ -41,7 +41,6 @@ class Par2EngineInstrumentedTest {
         context = ApplicationProvider.getApplicationContext()
         workspace = DemoWorkspace(context)
         engine = NativePar2Engine()
-        File(context.filesDir, "e2e").deleteRecursively()
     }
 
     @Test(timeout = 600_000)

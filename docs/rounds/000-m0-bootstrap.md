@@ -1,5 +1,8 @@
 # M0 · CI-only bootstrap
 
+> Historical: this round predates the 2026-12-05 slim fork. The `native-host`
+> job and upstream test suite were removed afterwards; see `README.md`.
+
 Date: 2026-12-05
 Status: complete
 

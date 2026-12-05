@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Guard the fork's additive-only rule.
+"""Guard the fork's additive-only rule, with the documented slim deletions.
 
 Usage: check_upstream_diff.py [upstream-ref] [head-ref]
 
@@ -15,7 +15,7 @@ import sys
 
 ALLOWED_EXACT = {
     "AGENTS.md",
-    "ANDROID.md",
+    "README.md",
     "NOTICE",
     ".gitignore",
     "gradlew",
@@ -35,15 +35,35 @@ ALLOWED_PREFIXES = (
     "metadata/",
     ".github/workflows/",
 )
+# The slim fork deliberately changes or removes these. Everything else under
+# src/, include/, cmake/ and libs/ remains upstream and read-only.
+ALLOWED_MODIFIED = {
+    "CMakeLists.txt",
+    "README.md",
+}
+ALLOWED_DELETED = {
+    "AUTHORS",
+    "ChangeLog",
+    "ROADMAP",
+    "valgrind.supp",
+    "CMakePresets.json",
+    "ANDROID.md",
+    ".github/dependabot.yml",
+}
+ALLOWED_DELETED_PREFIXES = (
+    "tests/",
+    "man/",
+    "build/",
+    "cmake/toolchains/",
+    ".github/workflows/build-",
+)
 FORBIDDEN_PREFIXES = (
     "src/",
     "include/",
     "cmake/",
     "libs/",
-    "man/",
-    "tests/",
 )
-FORBIDDEN_EXACT = {"CMakeLists.txt", "README.md", "COPYING"}
+FORBIDDEN_EXACT = {"COPYING"}
 
 
 def git(*args: str) -> str:
@@ -65,17 +85,25 @@ def main() -> int:
         )
         return 2
 
-    changed = [
-        line
-        for line in git("diff", "--name-only", base, head).splitlines()
-        if line.strip()
-    ]
     forbidden: list[str] = []
-    for name in changed:
-        if name in FORBIDDEN_EXACT or name.startswith(FORBIDDEN_PREFIXES):
-            forbidden.append(name)
+    changed = 0
+    for line in git("diff", "--name-status", base, head).splitlines():
+        if not line.strip():
+            continue
+        changed += 1
+        status, _, name = line.partition("\t")
+        if not name:
+            continue
+        code = status[0]
+        if code == "D":
+            if name in ALLOWED_DELETED or name.startswith(ALLOWED_DELETED_PREFIXES):
+                continue
+        if name in ALLOWED_MODIFIED:
             continue
         if name in ALLOWED_EXACT or name.startswith(ALLOWED_PREFIXES):
+            continue
+        if name in FORBIDDEN_EXACT or name.startswith(FORBIDDEN_PREFIXES):
+            forbidden.append(name)
             continue
         forbidden.append(name)
 
@@ -84,13 +112,13 @@ def main() -> int:
         for name in forbidden:
             print(f"  - {name}", file=sys.stderr)
         print(
-            "\nMove the change under android/, jni/, scripts/, docs/, .agents/, "
-            "or add a documented patch under patches/.",
+            "\nKeep src/, include/, cmake/ and libs/ read-only; put app code "
+            "under android/, jni/, scripts/, docs/ or .agents/.",
             file=sys.stderr,
         )
         return 1
 
-    print(f"upstream diff guard passed ({len(changed)} changed path(s))")
+    print(f"upstream diff guard passed ({changed} changed path(s))")
     return 0
 
 

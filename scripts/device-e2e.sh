@@ -14,7 +14,7 @@ dump_logs() {
 }
 trap dump_logs EXIT
 
-./gradlew --no-daemon :android:assembleDebug :android:assembleDebugAndroidTest
+./gradlew --no-daemon -PandroidAbi=x86_64 :android:assembleDebug :android:assembleDebugAndroidTest
 
 APP_APK=$(find android/build/outputs/apk/debug -name '*.apk' | head -1)
 TEST_APK=$(find android/build/outputs/apk/androidTest/debug -name '*.apk' | head -1)
