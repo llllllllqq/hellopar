@@ -5,8 +5,9 @@ built on top of the upstream library (`libpar2`). It is a **GitHub fork** of
 par2cmdline: the upstream sources stay untouched; the Android app lives in
 `android/`, the JNI bridge in `jni/`, and the AI knowledge layer in `.agents/`.
 
-Status: **M0** — CI-only bootstrap. The app currently shows the upstream
-par2cmdline version reported through JNI. Create/verify/repair arrive in M1.
+Status: **M0 complete (2026-12-05)** — the app launches and shows the
+upstream par2cmdline version reported through JNI. Create/verify/repair
+arrive in M1. Evidence: [M0 round](docs/rounds/000-m0-bootstrap.md).
 
 ## Build and test
 

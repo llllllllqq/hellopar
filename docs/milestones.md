@@ -1,0 +1,39 @@
+# Milestones and durable facts
+
+Cross-change facts that should not live in a module map: CI environment,
+device matrix, benchmark conditions, known flaky steps.
+
+## CI environment (probed 2026-12-05)
+
+| Item | Value |
+|---|---|
+| Runner | `ubuntu-24.04`, 4 vCPU, 15 GiB RAM, `/dev/kvm` present |
+| Host CMake | 3.31.6 |
+| JDK | Temurin 17.0.21.1 |
+| Preinstalled NDK | 27.3.13750724, 29.0.14206865, 30.0.16248370 |
+| Installed for the build | NDK 28.2.13676358, CMake 3.22.1, platform 36, build-tools 36.0.0 |
+| Emulator | 37.3.10.0, API 34 `google_apis;x86_64`, cold boot ~27 s after KVM fix |
+
+## CI gotchas
+
+- `/dev/kvm` is `root:kvm 0660`; every emulator job needs
+  `sudo chmod 666 /dev/kvm` before `android-emulator-runner`.
+- `android-actions/setup-android` without `packages` runs the removed
+  `sdkmanager tools` package and fails. Pass explicit packages.
+- `android-emulator-runner` runs each `script` line in a separate shell;
+  put multi-step scenarios in a script file.
+- `gh run view --log` needs a writable cache; locally set
+  `XDG_CACHE_HOME=$PWD/.cache`.
+
+## Device matrix
+
+| API | Status | Notes |
+|---|---|---|
+| 34 | green (smoke) | `google_apis;x86_64`, pixel_6 profile |
+| 36 | planned | add in `ci-device` after M1 |
+| 26 / 30 | nightly | minSdk 26; SAF/all-files behavior differs |
+
+## Performance
+
+Not measured yet. M3 adds a 1 GB benchmark; shared-runner numbers are only a
+trend, not a release gate.
