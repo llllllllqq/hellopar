@@ -37,7 +37,7 @@ class Par2EngineInstrumentedTest {
         context = ApplicationProvider.getApplicationContext()
         workspace = DemoWorkspace(context)
         engine = NativePar2Engine()
-        File(requireNotNull(context.getExternalFilesDir(null)), "e2e").deleteRecursively()
+        File(context.filesDir, "e2e").deleteRecursively()
     }
 
     @Test(timeout = 600_000)
@@ -104,7 +104,7 @@ class Par2EngineInstrumentedTest {
     }
 
     private fun copyArtifacts(events: List<EngineEvent>) {
-        val target = File(requireNotNull(context.getExternalFilesDir(null)), "e2e")
+        val target = File(context.filesDir, "e2e")
         target.mkdirs()
         workspace.dataFile.copyTo(File(target, "data.bin"), overwrite = true)
         workspace.parFiles().forEach { par2 ->
