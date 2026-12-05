@@ -25,6 +25,12 @@ jobs:
           ls "$ANDROID_HOME/ndk" 2>/dev/null || true
           ls "$ANDROID_HOME/cmake" 2>/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed 2>/dev/null | head -40 || true
+      - name: Enable KVM for the runner user
+        run: |
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
       - name: Boot an emulator and take a screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -35,7 +41,7 @@ jobs:
           disable-animations: true
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-            -camera-back none -camera-front none
+            -camera-back none -camera-front none -no-metrics
           script: |
             set -e
             adb shell getprop ro.build.version.sdk
