@@ -64,3 +64,4 @@ perf.*
 *.aab
 /.artifacts/
 /.cache/
+/.verify/

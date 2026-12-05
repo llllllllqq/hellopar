@@ -69,6 +69,7 @@ jobs:
           :android:lintDebug
           :android:testDebugUnitTest
           :android:assembleDebug
+          :android:assembleDebugAndroidTest
       - name: Verify packaged native libraries
         run: |
           set -e

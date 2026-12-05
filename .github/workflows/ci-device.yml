@@ -1,0 +1,87 @@
+name: ci-device
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ci-device-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  device:
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'device')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: >-
+            platforms;android-36
+            build-tools;36.0.0
+            ndk;28.2.13676358
+            cmake;3.22.1
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
+      - name: Instrumented E2E
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+            -camera-back none -camera-front none -no-metrics
+          script: bash scripts/device-e2e.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-e2e
+          path: |
+            artifacts/**
+            android/build/reports/androidTests/**
+            android/build/outputs/androidTest-results/**
+          if-no-files-found: ignore
+
+  cross-check:
+    needs: device
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build upstream par2
+        run: |
+          cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release \
+            -DPAR2_BUILD_TOOL=ON -DPAR2_BUILD_TESTS=OFF
+          cmake --build build-host -j"$(nproc)"
+      - uses: actions/download-artifact@v4
+        with:
+          name: device-e2e
+          path: artifacts
+      - name: Verify the app's set with upstream par2
+        run: |
+          set -e
+          find artifacts -name '*.par2' -print
+          test -n "$(find artifacts -name '*.par2' -print -quit)"
+          for f in $(find artifacts -name '*.par2'); do
+            build-host/par2 verify "$f"
+          done

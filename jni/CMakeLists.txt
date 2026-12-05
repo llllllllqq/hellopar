@@ -16,7 +16,12 @@ add_subdirectory("${REPO_ROOT}" "${CMAKE_BINARY_DIR}/par2-upstream")
 
 add_library(par2jni SHARED
     bridge/par2_jni.cpp
+    bridge/observer_bridge.cpp
 )
+
+if(TARGET libpar2)
+    target_compile_options(libpar2 PRIVATE -fexceptions -frtti)
+endif()
 
 target_compile_options(par2jni PRIVATE -fexceptions -frtti)
 target_link_options(par2jni PRIVATE -Wl,-z,max-page-size=16384)

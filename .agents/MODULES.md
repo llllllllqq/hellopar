@@ -12,8 +12,10 @@ Only list modules that already exist. Add rows when code lands, not before.
 | `upstream/libpar2` | Public libpar2 contract we link against (Creator, Verifier, Observer, Cancel) | `include/par2/` | P1 |
 | `upstream/build` | Upstream CMake and tests, built unchanged for host verification | `cmake/` | P0 |
 | `jni/build` | JNI CMake project: NDK, ABI, 16KB alignment, STL | `jni/` | P1 |
-| `jni/bridge` | JNI entry points, version call, observer bridge (later: handles/cancel) | `jni/bridge/` | P0 |
-| `android/shell` | Application entry, single Activity, Compose theme | `android/src/main/kotlin/io/github/llllllllqq/hellopar/shell/` | P1 |
+| `jni/bridge` | JNI entry points, single-operation handle, observer bridge, cancel | `jni/bridge/` | P0 |
+| `android/shell` | Single Activity, Compose screen, ViewModel for the M1 demo | `android/src/main/kotlin/io/github/llllllllqq/hellopar/shell/` | P1 |
+| `android/domain` | Engine contract, events, phases, result models | `android/src/main/kotlin/io/github/llllllllqq/hellopar/domain/` | P0 |
+| `android/storage` | App-private demo workspace (M1); real storage lands in M2 | `android/src/main/kotlin/io/github/llllllllqq/hellopar/storage/` | P1 |
 | `android/native` | Kotlin JNI declarations and library loading | `android/src/main/kotlin/io/github/llllllllqq/hellopar/native/` | P1 |
 | `build/gradle` | Gradle wrapper, version catalog, Android build config | `gradle/` | P1 |
 | `build/ci` | GitHub Actions fast lane, artifacts, knowledge gates | `.github/workflows/` | P1 |
@@ -22,7 +24,6 @@ Only list modules that already exist. Add rows when code lands, not before.
 ## Not yet registered
 
 These planned modules get a row only when their code exists: `jni/facade`,
-`android/domain`, `android/ops`, `android/storage`, `android/service`,
-`android/settings`, `android/history`, `test/host`, `test/device`,
-`docs/product`, `release/dist`. See `docs/plan/03-knowledge-system.md` for the
+`android/ops`, `android/service`, `android/settings`, `android/history`,
+`test/host`, `test/device`, `docs/product`, `release/dist`. See `docs/plan/03-knowledge-system.md` for the
 target list.
