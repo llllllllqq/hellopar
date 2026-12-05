@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Runs inside android-emulator-runner on API 34. Executes the M1 E2E test and
-# pulls its artifacts for the host-side cross-check.
+# Runs inside android-emulator-runner on API 34. Installs the debug app and its
+# instrumentation APK, runs the M1 E2E test, and pulls the fixture while the
+# package is still installed.
 set -euo pipefail
 
 PACKAGE="io.github.llllllllqq.hellopar"
+RUNNER="$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner"
 mkdir -p artifacts
 
 dump_logs() {
@@ -12,10 +14,20 @@ dump_logs() {
 }
 trap dump_logs EXIT
 
-./gradlew --no-daemon :android:connectedDebugAndroidTest
+./gradlew --no-daemon :android:assembleDebug :android:assembleDebugAndroidTest
 
-# App-private files are not readable by `adb pull` on modern Android. The
-# debug build is debuggable, so read them through run-as instead.
+APP_APK=$(find android/build/outputs/apk/debug -name '*.apk' | head -1)
+TEST_APK=$(find android/build/outputs/apk/androidTest/debug -name '*.apk' | head -1)
+test -n "$APP_APK"
+test -n "$TEST_APK"
+
+adb install -r "$APP_APK"
+adb install -r "$TEST_APK"
+adb shell am instrument -w -r "$RUNNER" | tee artifacts/instrument.txt
+grep -q 'OK (1 test)' artifacts/instrument.txt
+
+# connectedDebugAndroidTest uninstalls the app afterwards, so this script runs
+# am instrument directly and reads the app-private fixture through run-as.
 rm -rf artifacts/e2e
 mkdir -p artifacts/e2e
 adb shell run-as "$PACKAGE" ls files/e2e | tr -d '\r' | while IFS= read -r name; do
