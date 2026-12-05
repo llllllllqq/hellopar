@@ -5,16 +5,20 @@ built on top of the upstream library (`libpar2`). It is a **GitHub fork** of
 par2cmdline: the upstream sources stay untouched; the Android app lives in
 `android/`, the JNI bridge in `jni/`, and the AI knowledge layer in `.agents/`.
 
-Status: **M0 complete (2026-12-05)** — the app launches and shows the
-upstream par2cmdline version reported through JNI. Create/verify/repair
-arrive in M1. Evidence: [M0 round](docs/rounds/000-m0-bootstrap.md).
+Status: **M1 complete (2026-12-05)** — the demo screen prepares a 64 MB file,
+creates a 10% PAR2 set, verifies it, flips one byte, repairs it and verifies
+again, all through JNI and libpar2. Evidence:
+[M1 round](docs/rounds/001-m1-engine.md). Real file selection and foreground
+service arrive in M2.
 
 ## Build and test
 
 There is no local toolchain. Everything runs in GitHub Actions:
 
 - `.github/workflows/ci-fast.yml` — knowledge checks, upstream `ctest`,
-  Android lint/unit tests/`assembleDebug`.
+  Android lint/unit tests/`assembleDebug`/`assembleDebugAndroidTest`.
+- `.github/workflows/ci-device.yml` — API 34 E2E, artifact upload, and a
+  host-built upstream `par2 verify` cross-check.
 - `.github/workflows/runner-probe.yml` — manual environment probe for the
   runner (CMake, JDK, SDK/NDK, KVM, emulator boot).
 
@@ -24,10 +28,10 @@ Download the debug APK from the `android-debug` artifact of a green
 ## Layout
 
 ```text
-android/   Kotlin + Jetpack Compose app
+android/   Kotlin + Jetpack Compose app (shell, domain, native, storage)
 jni/       JNI bridge linked against upstream libpar2
 .agents/   module registry, maps, decisions, skills
-scripts/   knowledge/commit/upstream-diff checks
+scripts/   knowledge/commit/upstream-diff checks, device E2E
 docs/      plan, design, rounds, release notes
 ```
 

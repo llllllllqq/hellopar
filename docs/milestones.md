@@ -37,3 +37,18 @@ device matrix, benchmark conditions, known flaky steps.
 
 Not measured yet. M3 adds a 1 GB benchmark; shared-runner numbers are only a
 trend, not a release gate.
+
+## M1 instrumented E2E (2026-12-05)
+
+- Fixture: 64 MB deterministic file, 2000 source blocks, 10% redundancy,
+  200 recovery blocks, 9 PAR2 files.
+- API 34 `google_apis;x86_64`, KVM: create + verify + corrupt + verify +
+  repair + verify took 24.1 s; the observer produced 457 events.
+- Test package: `io.github.llllllllqq.hellopar.test`; runner:
+  `androidx.test.runner.AndroidJUnitRunner`.
+- `connectedDebugAndroidTest` uninstalls the app after the run, so a post-run
+  `run-as` fails with "unknown package". The CI script installs both APKs and
+  runs `am instrument -w -r` itself.
+- `adb pull /sdcard/Android/data/<pkg>/files/...` is blocked by scoped
+  storage; use the internal `filesDir` plus `run-as`/`adb exec-out`.
+- Upstream `par2 verify` accepts the app's set: all files correct after repair.

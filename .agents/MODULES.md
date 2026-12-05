@@ -16,7 +16,8 @@ Only list modules that already exist. Add rows when code lands, not before.
 | `android/shell` | Single Activity, Compose screen, ViewModel for the M1 demo | `android/src/main/kotlin/io/github/llllllllqq/hellopar/shell/` | P1 |
 | `android/domain` | Engine contract, events, phases, result models | `android/src/main/kotlin/io/github/llllllllqq/hellopar/domain/` | P0 |
 | `android/storage` | App-private demo workspace (M1); real storage lands in M2 | `android/src/main/kotlin/io/github/llllllllqq/hellopar/storage/` | P1 |
-| `android/native` | Kotlin JNI declarations and library loading | `android/src/main/kotlin/io/github/llllllllqq/hellopar/native/` | P1 |
+| `android/native` | Kotlin JNI declarations, engine adapter, callback marshaling | `android/src/main/kotlin/io/github/llllllllqq/hellopar/native/` | P1 |
+| `test/device` | Instrumentation E2E and the fixture that CI pulls back | `android/src/androidTest/` | P1 |
 | `build/gradle` | Gradle wrapper, version catalog, Android build config | `gradle/` | P1 |
 | `build/ci` | GitHub Actions fast lane, artifacts, knowledge gates | `.github/workflows/` | P1 |
 | `docs/ai` | AGENTS, module registry, maps, decisions, knowledge scripts | `.agents/` | P1 |
@@ -25,5 +26,5 @@ Only list modules that already exist. Add rows when code lands, not before.
 
 These planned modules get a row only when their code exists: `jni/facade`,
 `android/ops`, `android/service`, `android/settings`, `android/history`,
-`test/host`, `test/device`, `docs/product`, `release/dist`. See `docs/plan/03-knowledge-system.md` for the
+`test/host`, `docs/product`, `release/dist`. See `docs/plan/03-knowledge-system.md` for the
 target list.

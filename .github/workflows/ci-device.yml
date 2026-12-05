@@ -5,6 +5,10 @@ on:
     types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '.agents/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
